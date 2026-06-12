@@ -23,7 +23,7 @@ NexusChat is a real-time messaging application supporting both Group and Private
 
 ### Desktop Environment
 - **Frontend:** Java Swing
-- **Database Connection:** MongoDB Java Driver, MySQL Connector
+- **Database Connection:** MongoDB Java Driver
 
 ## Installation and Setup (Web Version)
 
@@ -42,4 +42,4 @@ NexusChat is a real-time messaging application supporting both Group and Private
 4. Open your browser and navigate to `http://localhost:3000`
 
 ## Author
-**Utkarsh Vatshayan**
+**Utkarsh **
