@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusChat — Real-Time Messaging</title>
+  <meta name="description" content="Real-time group and private chat powered by MongoDB Atlas and Socket.io" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════ WELCOME ═══ -->
+<div id="screen-welcome" class="screen active">
+  <div class="auth-bg">
+    <div class="auth-glow glow-1"></div>
+    <div class="auth-glow glow-2"></div>
+  </div>
+  <div class="auth-card welcome-card">
+    <div class="logo-wrap">
+      <img src="logo.png" alt="NexusChat Logo" class="logo-img" />
+      <h1 class="logo-text">NexusChat</h1>
+      <p class="logo-sub">Real-Time · Group &amp; Private · MongoDB Atlas</p>
+    </div>
+    <div class="welcome-btns">
+      <button id="btn-go-login"    class="btn btn-primary btn-lg">Login</button>
+      <button id="btn-go-register" class="btn btn-outline btn-lg">Register</button>
+    </div>
+    <div class="welcome-status" id="welcome-status">
+      <span class="dot dot-connecting"></span> Connecting to server…
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ LOGIN ═══ -->
+<div id="screen-login" class="screen">
+  <div class="auth-bg">
+    <div class="auth-glow glow-1"></div>
+    <div class="auth-glow glow-2"></div>
+  </div>
+  <div class="auth-card">
+    <h2 class="auth-title">Welcome Back</h2>
+    <p class="auth-sub">Sign in to your account</p>
+    <div class="form-group">
+      <label for="login-username">Username</label>
+      <input id="login-username" type="text" class="form-input" placeholder="Enter username" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" class="form-input" placeholder="Enter password" autocomplete="current-password" />
+    </div>
+    <div id="login-error" class="form-error hidden"></div>
+    <button id="btn-login" class="btn btn-primary btn-full">Login</button>
+    <p class="auth-switch">Don't have an account? <a href="#" id="btn-go-register2">Register</a></p>
+    <button id="btn-back-login" class="btn btn-ghost">← Back</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════ REGISTER ═══ -->
+<div id="screen-register" class="screen">
+  <div class="auth-bg">
+    <div class="auth-glow glow-1"></div>
+    <div class="auth-glow glow-2"></div>
+  </div>
+  <div class="auth-card">
+    <h2 class="auth-title">Create Account</h2>
+    <p class="auth-sub">Join NexusChat today</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="reg-fullname">Full Name</label>
+        <input id="reg-fullname" type="text" class="form-input" placeholder="John Doe" />
+      </div>
+      <div class="form-group">
+        <label for="reg-phone">Phone (optional)</label>
+        <input id="reg-phone" type="tel" class="form-input" placeholder="9876543210" />
+      </div>
+      <div class="form-group">
+        <label for="reg-username">Username</label>
+        <input id="reg-username" type="text" class="form-input" placeholder="username" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="reg-password">Password</label>
+        <input id="reg-password" type="password" class="form-input" placeholder="Password" autocomplete="new-password" />
+      </div>
+    </div>
+    <div id="reg-error" class="form-error hidden"></div>
+    <button id="btn-register" class="btn btn-primary btn-full">Create Account</button>
+    <p class="auth-switch">Already have an account? <a href="#" id="btn-go-login2">Login</a></p>
+    <button id="btn-back-register" class="btn btn-ghost">← Back</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ CHAT ═══ -->
+<div id="screen-chat" class="screen">
+
+  <!-- Header -->
+  <header class="chat-header" id="chat-header">
+    <div class="header-left">
+      <div class="header-brand">
+        <img src="logo.png" alt="NexusChat" class="header-logo-img" />
+        <span class="header-logo">NexusChat</span>
+      </div>
+      <span class="header-badge" id="header-chat-label">Group Room</span>
+    </div>
+    <div class="header-right">
+      <div class="header-user" id="header-user">
+        <div class="avatar" id="header-avatar">U</div>
+        <div class="user-info">
+          <span class="user-name"  id="header-fullname">User</span>
+          <span class="user-badge">@<span id="header-username">user</span></span>
+        </div>
+      </div>
+      <button id="btn-logout" class="btn btn-danger-sm">Logout</button>
+    </div>
+  </header>
+
+  <!-- Body -->
+  <div class="chat-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-tabs">
+        <button id="tab-group"   class="sidebar-tab active" data-tab="group">💬 Group</button>
+        <button id="tab-private" class="sidebar-tab"        data-tab="private">🔒 Private</button>
+      </div>
+
+      <!-- Group sidebar content -->
+      <div class="sidebar-section" id="sidebar-group">
+        <div class="sidebar-section-title">
+          My Groups
+          <button class="btn-icon" id="btn-create-group" title="Create Group">+</button>
+        </div>
+        <div class="group-list" id="my-groups-list">
+          <div class="user-row active" data-group="global">
+            <div class="avatar" style="background:#58a6ff">🌐</div>
+            <div class="user-row-info">
+              <div class="user-row-name">Global Room</div>
+            </div>
+          </div>
+        </div>
+        <hr class="sidebar-divider" />
+        <div class="sidebar-section-title">Online Now</div>
+        <div class="online-list" id="online-list"></div>
+      </div>
+
+      <!-- Private sidebar content -->
+      <div class="sidebar-section hidden" id="sidebar-private">
+        <div class="sidebar-section-title">
+          All Users
+          <button class="refresh-btn" id="btn-refresh-users" title="Refresh">⟳</button>
+        </div>
+        <div class="users-list" id="users-list"></div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+
+      <!-- Chat subheader -->
+      <div class="chat-subheader" id="chat-subheader">
+        <div class="subheader-info">
+          <div class="subheader-avatar" id="sub-avatar">🌐</div>
+          <div>
+            <div class="subheader-name" id="sub-name">Group Room</div>
+            <div class="subheader-status" id="sub-status">All members</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="messages-wrap">
+        <div class="messages" id="messages"></div>
+      </div>
+
+      <!-- Input -->
+      <div class="input-bar">
+        <input type="file" id="file-input" style="display:none" />
+        <button id="btn-attach" class="media-btn" title="Attach file">📎</button>
+        <button id="btn-mic" class="media-btn" title="Hold to record voice">🎤</button>
+        <input id="msg-input" type="text" class="msg-input" placeholder="Type a message…" autocomplete="off" />
+        <button id="btn-send" class="btn-send">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Create Group Modal -->
+<div id="modal-create-group" class="modal-overlay hidden">
+  <div class="modal-card">
+    <h3 class="modal-title">Create New Group</h3>
+    <input type="text" id="cg-name" class="form-input" placeholder="Group Name" style="margin-bottom:12px;" />
+    <div class="modal-subtitle">Select Members:</div>
+    <div id="cg-members-list" class="cg-members-list"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btn-cg-cancel">Cancel</button>
+      <button class="btn btn-primary" id="btn-cg-create">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Group Info Modal -->
+<div id="modal-group-info" class="modal-overlay hidden">
+  <div class="modal-card">
+    <h3 class="modal-title" id="gi-name">Group Info</h3>
+    <div class="gi-invite-box">
+      <span class="gi-invite-label">Invite Link:</span>
+      <input type="text" id="gi-invite-link" class="form-input" readonly />
+      <button class="btn btn-outline" id="btn-gi-copy">Copy</button>
+    </div>
+    <div class="modal-subtitle" style="margin-top:16px;">Members:</div>
+    <div id="gi-members-list" class="gi-members-list"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btn-gi-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
